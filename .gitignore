@@ -1,0 +1,5 @@
+private-growth-*.json
+*.jpg
+*.webp
+*.png
+.env
