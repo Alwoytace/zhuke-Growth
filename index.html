@@ -1,12 +1,62 @@
-<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' file:; form-action 'none'">
 <title>逐刻 · 留学小屋</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1420px;padding:0 4% 40px;background:#f8f6ef;color:#383e36;font:15px/1.6 "Microsoft YaHei",sans-serif}header,nav,.row,article{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{padding:20px 0;border-bottom:1px solid #dfdfd3}strong{font-size:22px;letter-spacing:2px}small,time{color:#747668;font-size:13px}button,input,textarea,select{font:inherit;color:inherit;padding:8px 12px;border:1px solid #dadacf;border-radius:11px;background:#fffefa;max-width:100%}button,select{cursor:pointer}button:hover,.active{background:#e2ead9;border-color:#a3b69b}.main{background:#355e4e;color:white;border-color:transparent}.main:hover{background:#254738}nav button{background:none;border:none}.push{margin-left:auto}h2{margin:0;font: bold 24px serif}.row{margin:16px 0}.panel,aside{background:#fffefa;border:1px solid #e6e2d8;border-radius:20px;padding:18px}main{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:20px}aside{min-width:0}#stage{position:relative;overflow:hidden;border-radius:20px;background:#efdfc9;aspect-ratio:1000/490;box-shadow:0 5px 12px #56310c10;touch-action:none}svg{display:block;width:100%}.zone,.snap,#hero,#paper{position:absolute;transform:translate(-50%,-50%)}.zone{white-space:nowrap;background:#fffdf1f5;border:1px solid #b79972;box-shadow:0 3px #64462122;font-size:clamp(10px,1vw,15px);padding:4px 9px;border-radius:16px}.snap{width:10%;padding:4px 4px 10px;background:white;box-shadow:0 4px 7px #54362344;transform:translate(-50%,-50%) rotate(-4deg);cursor:pointer}#hero{width:9%;transition:left .48s linear,top .48s;pointer-events:none;transform:translate(-50%,-100%)}.walk svg{animation:bob .17s infinite alternate}.write svg{transform:translateY(10%) scaleY(.85)}.write #arm{animation:bob .13s infinite alternate}.write:after{content:"✎";position:absolute;top:54%;left:74%;font-size:22px}.seat{display:none}.write .seat{display:block}@keyframes bob{to{transform:translateY(-5px) rotate(4deg)}}#paper{width:11%;font-size:clamp(8px,1vw,13px);background:#ffeb95;padding:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 3px 4px #48270940;transition:all .52s}
 #note{background:repeating-linear-gradient(#fff1b9 0 33px,#e3d69f 33px 34px);padding:12px 16px;transform:rotate(-1deg);box-shadow:0 6px 10px #61450e13;margin:14px 0 20px;overflow-wrap:anywhere;line-height:34px}label{display:block}input[type=checkbox]{accent-color:#416653;width:17px;height:17px;vertical-align:middle}article{padding:11px 0;border-bottom:1px dashed #ddd9cc;overflow-wrap:anywhere}article span{flex:1;white-space:pre-wrap;min-width:90px}article button{padding:3px 7px;font-size:13px}article img{width:54px;cursor:zoom-in}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.grid button{min-height:84px;padding:5px;overflow:hidden;text-align:left}.grid small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}dialog{border:0;border-radius:20px;background:#fffdf7;color:inherit;width:490px;max-width:94%;padding:24px}dialog::backdrop{background:#222d2866}textarea{width:100%;resize:vertical}form>*{margin:6px 0}#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#314c40;color:white;border-radius:13px;padding:10px 18px;z-index:10}#msg:empty,[hidden]{display:none!important}.stats{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}.stats div{flex:1;min-width:105px;padding:12px;background:#e7eddf;border-radius:14px}.stats div:nth-child(2){background:#e5ebf3}.stats div:last-child{background:#f5e5d9}.stats b{display:block;font-size:19px}.tiny{font-size:13px;padding:5px 8px}#photo img{width:100%}@media(max-width:980px){main{display:block}aside{margin-top:14px}body{padding:0 2%}nav{gap:0}.zone{padding:2px 4px}.grid button{min-width:0}.panel{padding:10px}}
 </style>
+<style>
+#stage{background:#eadcc7}#stage.spatial{aspect-ratio:1.74;background:radial-gradient(#fff4d9,#e2d7c6)}
+#stage.spatial>:not(#model),#stage:not(.spatial)>#model{display:none}
+#model,#model canvas{width:100%;height:100%;display:block;cursor:grab}
+#model canvas:active{cursor:grabbing}
+#stage.night{background:#343951}#stage.night #scene{filter:brightness(.73) saturate(.85) hue-rotate(12deg)}
+#stage.night #scene:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 74% 46%,#ffd37870,transparent 21%),radial-gradient(circle at 14% 36%,#ffca6c70,transparent 21%);pointer-events:none}
+#switches{margin:0 0 10px}#switches button{font-size:13px;padding:6px 10px}
+#near{width:min(1220px,97vw);max-width:97vw;padding:0;overflow:auto;background:#f8f3e8;border:6px solid #fff8ef;max-height:94vh}
+#near[open]{animation:approach .36s ease-out}
+@keyframes approach{from{transform:scale(.86) translateY(4%);opacity:.25}}
+#nearbar{position:sticky;top:0;z-index:5;background:#fff9ee;padding:10px 15px;margin:0}
+#nearbar button{font-size:14px}#nearbar b{margin-right:12px}
+#felt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;padding:28px 3% 32px;background:radial-gradient(ellipse at top,#899293,#48565b),#57636a;border-top:9px solid #393f41;box-shadow:inset 0 10px 15px #ffefbf66,inset 0 -12px 24px #28333455}
+.sheet{--tint:#ffeba3;position:relative;background:repeating-linear-gradient(transparent 0 28px,#565d5538 28px 29px),var(--tint);padding:23px 12px 12px;line-height:29px;min-height:199px;transform:rotate(-2deg);box-shadow:2px 6px 9px #17212752;border-radius:1px 1px 11px 2px;align-self:start}
+.sheet:nth-child(even){transform:rotate(2deg);margin-top:12px}
+.sheet:before{content:"";width:15px;height:15px;border-radius:50%;position:absolute;top:4px;left:47%;background:radial-gradient(circle at 28% 24%,white,#e66b4e 22%,#993d31 85%);box-shadow:1px 3px 3px #29160066}
+.sheet:nth-child(odd):before{filter:hue-rotate(160deg)}
+.sheet:after{content:"";position:absolute;right:0;bottom:0;width:17px;height:17px;background:linear-gradient(135deg,#fff9 48%,#39454499 51%);border-radius:3px 0 10px 0}
+.sheet button,.leaf button,.pc button{padding:0 4px;border:0;background:transparent;text-align:left;border-radius:4px;line-height:27px}
+.sheet button:hover,.leaf button:hover,.pc button:hover{background:#fff7}
+.scribble{display:flex;align-items:baseline}.scribble button{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.paperlist{max-height:174px;overflow:auto;font:15px/29px KaiTi,STKaiti,serif}
+#desktop{display:grid;grid-template-columns:.85fr 1.32fr;gap:5%;padding:30px 5% 39px;background:repeating-linear-gradient(2deg,#ffffff0d 0 3px,#bc844312 4px 5px),linear-gradient(#c89c72,#efd0a2 23%,#e8bb8d);align-items:center;border-top:7px solid #a6754f}
+.pc{background:linear-gradient(130deg,#15383e,#366963);border:12px solid #303336;border-radius:14px;color:#fff1cb;box-shadow:0 8px 10px #583a3155;position:relative;padding:17px;text-align:center;margin-bottom:26px}
+.pc:after{content:"";position:absolute;top:calc(100% + 9px);left:-7%;width:114%;height:30px;border-radius:4px 4px 12px 12px;background:repeating-linear-gradient(90deg,#62676a 0 11px,#a1a6a5 12px 14px);border:6px solid #c2c3be;box-sizing:border-box;transform:perspective(80px) rotateX(25deg)}
+.pc button{background:#fff2;border:1px solid #fff5;padding:2px 9px;margin:4px}.pc button:hover{color:#183c36}.pc output{display:block;font:clamp(30px,4vw,58px) monospace;margin:10px}
+#book{display:grid;grid-template-columns:1fr 1fr;transform:rotate(-1.5deg);border:6px solid #99593a;border-radius:11px;box-shadow:0 4px #ffe5bc,0 8px #9d644a,1px 14px 15px #57331166;min-width:0}
+.leaf{min-width:0;background:repeating-linear-gradient(transparent 0 28px,#bdbaad80 28px 29px),#fffbec;padding:14px 7% 20px;min-height:235px;box-shadow:inset -14px 0 14px -12px #84634266;line-height:29px}
+.leaf+ .leaf{box-shadow:inset 14px 0 14px -12px #84634266}
+.leaf textarea{border:none;border-radius:0;background:transparent;line-height:29px;padding:0;font-family:KaiTi,serif;resize:none}
+.place{display:grid;grid-template-columns:39% 1fr;gap:4%;padding:4%;background:#ecd5b4;align-items:start}.place>svg{border:9px solid white;border-radius:13px;box-shadow:0 5px 15px #79533233}
+.place .panel{max-height:64vh;overflow:auto}.place h3{margin:0 0 10px}
+#near .thumb{height:96px;width:107px;object-fit:cover;border:5px solid white;box-shadow:0 2px 5px #0003;cursor:pointer;margin:6px;transform:rotate(-2deg)}
+@media(max-width:820px){#felt{grid-template-columns:repeat(2,minmax(0,1fr))}#desktop,.place{grid-template-columns:1fr;gap:18px}.place>svg{max-height:230px}#nearbar{gap:3px}#nearbar button{padding:4px}#nearbar b{display:none}}
+
+.pc select{font-size:13px;color:#f6efd6;background:#224841;border-color:#fff5;padding:4px;margin-top:8px}
+.pc{overflow-wrap:anywhere}
+.wallView #felt{padding-top:40px;padding-bottom:48px}
+.wallView .sheet{min-height:262px}
+.wallView #desktop{padding-top:16px}
+.deskView #desktop{grid-template-columns: .84fr 1.5fr;padding-top:46px;padding-bottom:58px}
+.deskView .leaf{min-height:310px}
+.deskView #journal{height:150px}
+.deskView #felt{padding:15px 4% 24px}
+.deskView .sheet{min-height:114px;max-height:139px}
+.deskView .sheet .paperlist{max-height:65px}
+.place>svg{max-height:59vh;background:#f9e5c6}
+@media(max-width:820px){.deskView #desktop{grid-template-columns:1fr}.deskView #felt{display:none}}
+</style>
 <header><strong>⌂ 逐刻</strong><small>GROWTH</small><nav id="nav"></nav><button class=push onclick="backup.showModal()">本地备份</button><button class=main onclick="add(kind)">＋ 记一笔</button></header>
-<div class=row><h2 id=titlebar></h2><button class=push onclick="go(offset(day,-1))">‹</button><input type=date id=picker onchange="go(value)"><button onclick="go(offset(day,1))">›</button><button onclick="go(today())">今天</button></div>
-<main><section><div id=house><div id=stage tabindex=0><div id=scene></div><div id=decor></div>
+<div class=row><h2 id=titlebar></h2><button class=push onclick="go(offset(day,-1))">‹</button><input type=date id=picker min=1000-01-01 max=9998-12-31 onchange="go(value)"><button onclick="go(offset(day,1))">›</button><button onclick="go(today())">今天</button></div>
+<main><section><div id=house><div id=switches class=row></div><div id=stage tabindex=0><div id=model></div><div id=scene></div><div id=decor></div>
 <div id=hero style="left:49%;top:90%"><svg viewBox="0 0 96 148" stroke="#50392e" stroke-width="3" stroke-linejoin="round">
 <ellipse cx="48" cy="139" rx="37" ry="7" fill="#68483238" stroke="none"/>
 <g class="seat" fill="#526365"><rect x="9" y="76" width="32" height="48" rx="7"/><path d="M18 117h60v7H18zM45 124v15"/></g>
@@ -16,10 +66,10 @@
 <rect x="14" y="35" width="70" height="50" rx="25" fill="#ffdfb9"/><path d="M12 61Q7 21 49 22Q88 20 86 58L68 43L71 53Q54 51 44 39Q40 53 12 61" fill="#634335"/>
 <path d="M39 59v5m26-5v5" stroke-width="5" stroke-linecap="round"/><path d="M48 70q4 5 9 0" fill="none"/><path d="M26 68h10m32 0h10" stroke="#edac91" stroke-width="6"/>
 <path id="arm" d="M62 86l8 20q17 3 12-9l-11-14" fill="#efa375"/></svg></div><div id=paper hidden></div></div>
-<div class=row><small id=help>点击家具或用方向键走近，按空格记录</small><button class="push tiny" onclick="design()">布置小屋</button></div><div id=tools hidden></div></div>
-<div id=content></div></section><aside id=side></aside></main>
+<div class=row><div id=quick class=row></div><small id=help>点击家具或用方向键走近，按空格记录</small><button class="push tiny" onclick="design()">布置小屋</button></div><div id=tools hidden></div></div>
+<form id=fast class=row onsubmit="event.preventDefault();phrase(this.elements.words.value)"><input autocomplete=off id=words maxlength=4000 style="min-width:100px;flex:1" placeholder="一句话记录，例如 昨天 22:15 敷面膜"><button class=main>填入记录</button></form><div id=content></div></section><aside id=side></aside></main>
 <dialog id=editor><form id=entry><div class=row><h2>写下这一刻</h2><button class=push type=button onclick="editor.close()">×</button></div>
-<select id=cat onchange="fields()"></select> <input id=dateBox type=date required>
+<select id=cat onchange="fields()"></select> <input id=dateBox min=1000-01-01 max=9998-12-31 type=date required>
 <textarea id=memo rows=3 maxlength=4000 placeholder="写下内容"></textarea>
 <div>开始 <input id=start type=time required> <span id=period>至 <input id=end type=time></span></div><small id=hint></small>
 <div id=amount><input type=number step=.01 min=.01 id=num placeholder="数值"><select id=unit><option>£</option><option>¥</option></select></div>
@@ -28,7 +78,7 @@
 <button class=main id=submitBtn>保存记录</button> <button type=button id=del onclick="erase()">删除</button></form></dialog>
 <dialog id=backup><button style="float:right" onclick="backup.close()">×</button><h2>本地备份</h2><p>记录与照片保存在当前浏览器。清理浏览数据或移动文件前请导出。备份含私人内容，未加密，请勿上传到 GitHub。</p><button onclick="download()">导出全部 JSON</button><p>从备份恢复（替换现有内容）</p><input type=file accept=".json" onchange="restore(this)"></dialog>
 <dialog id=photo onclick="this.close()"><img id=big></dialog><div id=msg></div>
-<script>
+<dialog id=near><div id=nearbar class=row></div><div id=closeBody></div></dialog><script src="three.min.js"></script><script src="studio.js"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), names=['计划','学习','书单','会议','三餐','洗漱','体重','睡眠','账单','心得','愿望','相片','运动'], tabs=['留学小屋','时间线','月历','清单','账本'];
 const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>iso(new Date()), offset=(s,n)=>{let d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)}, clock=()=>new Date().toTimeString().slice(0,5),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -70,7 +120,7 @@ let tx=db.transaction('home','readwrite');tx.onabort=()=>{alert('保存失败，
 function walk(x,y=89){
 clearTimeout(timer);clearTimeout(anim);let h=$('hero');h.className='walk';h.style.left=x+'%';h.style.top=y+'%';timer=setTimeout(()=>h.className='',500)}
 function spot(i){return state.pos['z'+i]||zones[i].slice(2)}
-function visit(i){if(editing)return;page=0;kind=zones[i][1];walk(spot(i)[0],80);render()}
+function visit(i){if(editing)return;page=0;kind=zones[i][1];walk(spot(i)[0],80);render();if(typeof window!=='undefined')arriveAt(i)}
 function decorate(){
 $('decor').innerHTML=zones.map(([n,k],i)=>{let [x,y]=spot(i);return '<button class="zone" data-key="z'+i+'" style="left:'+x+'%;top:'+y+'%" onclick="visit('+i+')">'+n+' ↗</button>'}).join('')+state.rows.filter(r=>r.pic&&r.pin).map((r,i)=>{let [x,y]=state.pos[r.id]||[12+i%6*14,69-Math.floor(i/6)%3*17];return '<img class=snap data-key="'+r.id+'" style="left:'+x+'%;top:'+y+'%" src="'+r.pic+'" onclick="zoom('+r.id+')">'}).join('');
 let p=$('paper'),r=list().find(r=>r.k===0&&!r.done)||list().find(r=>r.k===0);p.hidden=!r;p.textContent=r?(r.done?'✓ ':'□ ')+r.m:'';p.style.left=spot(2)[0]+'%';p.style.top=Math.min(89,spot(2)[1]+12)+'%'}
@@ -82,15 +132,16 @@ function xy(e){let b=$('stage').getBoundingClientRect();return [Math.max(7,Math.
 $('stage').onpointerdown=e=>{if(editing&&e.target.dataset.key){e.preventDefault();drag=e.target;drag.setPointerCapture(e.pointerId)}};
 $('stage').onpointermove=e=>{if(drag){let [x,y]=xy(e);drag.style.left=x+'%';drag.style.top=y+'%';state.pos[drag.dataset.key]=[x,y]}};
 $('stage').onpointerup=$('stage').onpointercancel=()=>{if(drag){drag=null;persist();decorate()}};
-$('stage').onclick=e=>{if(!editing&&!e.target.closest('button,img')){let [x,y]=xy(e);if(y<73)visit(x<26?0:x<51?1:x<80?(y<42?2:3):4);else walk(x,y)}};
+$('stage').onclick=e=>{if(!spatial&&!editing&&!e.target.closest('button,img')){let [x,y]=xy(e);if(y<73)visit(x<26?0:x<51?1:x<80?(y<42?2:3):4);else walk(x,y)}};
 document.onkeydown=e=>{
 if(page||editing||document.querySelector('dialog[open]')||e.target.matches('input,select,textarea'))return;
+if(e.key==='Enter'&&!e.target.matches('button')){e.preventDefault();visit(zones.findIndex(z=>z[1]===kind));return}
 if(e.key===' '&&!e.target.matches('button')){e.preventDefault();add(kind);return}
 if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
 e.preventDefault();let h=$('hero'),x=Math.max(6,Math.min(94,parseFloat(h.style.left)+(e.key==='ArrowLeft'?-4:e.key==='ArrowRight'?4:0))),y=Math.max(74,Math.min(96,parseFloat(h.style.top)+(e.key==='ArrowUp'?-4:e.key==='ArrowDown'?4:0)));
-walk(x,y);let i=zones.findIndex((z,i)=>Math.abs(spot(i)[0]-x)<4);if(i>=0){kind=zones[i][1];render()}};
-function design(){editing=!editing;$('tools').hidden=!editing;$('help').textContent=editing?'拖动场景入口和照片，点「布置小屋」退出':'点击家具或用方向键走近，按空格记录';$('tools').innerHTML='<div class=row>'+colors.map((c,i)=>'<button style="background:'+c+'" onclick="theme('+i+')">'+['杏仁','青苔','豆沙','雾蓝'][i]+'</button>').join('')+'<button onclick="add(11)">贴照片</button><button onclick="state.pos={};theme(0)">默认布局</button></div>'}
-function theme(t){state.theme=t;persist();room();decorate()}
+walk(x,y);if(spatial)studio.move((x-50)*.12);let i=zones.findIndex((z,i)=>Math.abs(spot(i)[0]-x)<4);if(i>=0){kind=zones[i][1];render()}};
+function design(){if(spatial)mode(false);editing=!editing;$('tools').hidden=!editing;$('help').textContent=editing?'拖动场景入口和照片，点「布置小屋」退出':'点击家具或用方向键走近，按空格记录';$('tools').innerHTML='<div class=row>'+colors.map((c,i)=>'<button style="background:'+c+'" onclick="theme('+i+')">'+['杏仁','青苔','豆沙','雾蓝'][i]+'</button>').join('')+'<button onclick="add(11)">贴照片</button><button onclick="state.pos={};theme(0)">默认布局</button></div>'}
+function theme(t){state.theme=t;persist();room();decorate();refreshRoom()}
 function zoom(i){if(!editing){$('big').src=find(i).pic;$('photo').showModal()}}
 const find=i=>state.rows.find(r=>r.id===i);
 function toggle(i){let r=find(i);r.done=!r.done;persist();render()}
@@ -104,7 +155,7 @@ do{let rr=list(date).filter(r=>filter<0||r.k===filter);s+='<button class="'+(dat
 function render(){
 $('nav').innerHTML=tabs.map((n,i)=>'<button class="'+(i===page?'active':'')+'" onclick="tab('+i+')">'+n+'</button>').join('');
 $('picker').value=day;$('titlebar').textContent=page?tabs[page]:(day===today()?'今天，':'')+new Date(day+'T12:00').toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});
-$('house').hidden=page!==0;decorate();
+$('house').hidden=page!==0;$('fast').hidden=!!page;decorate();refreshRoom();
 let rr=list(),todos=rr.filter(r=>r.k===0),done=todos.filter(r=>r.done).length,mm=month(),y=offset(day,-1);
 let stats='<div class=stats>'+['学习','睡眠','当日支出'].map((n,i)=>'<div>'+n+'<b>'+[hours(minutes(1)),hours(minutes(7)),money(rr)][i]+'</b></div>').join('')+'</div>';
 let group=kind===5?[5,6,12]:kind===1?[1,2,3,9]:kind===0?[0,10]:[kind],local=d=>list(d).filter(r=>group.includes(r.k));
@@ -125,7 +176,7 @@ $('memo').placeholder=['每行一项计划','学了什么？','书名 · 进度 
 function add(k,r){
 id=r?.id||null;$('entry').reset();$('cat').value=k;$('memo').value=r?.m||'';$('dateBox').value=r?.d||day;$('start').value=r?.s||clock();$('end').value=r?.e||'';$('num').value=r?.n||'';$('unit').value=r?.u||'£';$('pin').checked=r?r.pin:k===11;$('removePic').hidden=!r?.pic;$('del').hidden=!id;fields();$('editor').showModal();$('memo').focus()}
 function edit(i){let r=find(i);add(r.k,r)}
-function erase(){if(confirm('删除这条记录和附图？')){state.rows=state.rows.filter(r=>r.id!==id);delete state.pos[id];persist();$('editor').close();render()}}
+function erase(){if(confirm('删除这条记录和附图？')){state.rows=state.rows.filter(r=>r.id!==id);delete state.pos[id];persist();$('words').value='';$('editor').close();render()}}
 async function shrink(f){
 let im=await createImageBitmap(f),c=document.createElement('canvas'),scale=Math.min(1,1280/Math.max(im.width,im.height));c.width=Math.max(1,im.width*scale);c.height=Math.max(1,im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();return c.toDataURL('image/jpeg',.82)}
 $('entry').onsubmit=async e=>{
@@ -136,13 +187,113 @@ if(f){$('submitBtn').disabled=true;try{pic=await shrink(f)}catch{return alert('�
 if(k===11&&!pic)return alert('请选择照片');
 day=$('dateBox').value;
 let items=(k===0&&!id?m.split(/\n/).map(v=>v.trim()).filter(Boolean):[m||names[k]]);
-items.forEach((v,i)=>{let r={id:id||Date.now()*1000+(seq++%1000),d:day,k,s,e:end,m:v,pic:i?'':pic,pin:!!pic&&!i&&$('pin').checked,done:old?.k===k&&old.done||false,u:$('unit').value,n:[6,8].includes(k)?+$('num').value:0};if(old)Object.assign(old,r);else state.rows.unshift(r)});
-persist();$('editor').close();
-let idx=[2,3,3,3,0,4,4,1,2,3,2,2,4][k];if(!page){kind=zones[idx][1];walk(spot(idx)[0],81)}render();if(!page&&!k)writing();say(k===0?'计划已贴上墙':'已记入 '+day+' · '+names[k])};
+items.reverse().forEach((v,i)=>{let r={id:id||Date.now()*1000+(seq++%1000),d:day,k,s,e:end,m:v,pic:i===items.length-1?pic:'',pin:!!pic&&i===items.length-1&&$('pin').checked,done:old?.k===k&&old.done||false,u:$('unit').value,n:[6,8].includes(k)?+$('num').value:0};if(old)Object.assign(old,r);else state.rows.unshift(r)});
+persist();$('words').value='';$('editor').close();
+let idx=[2,3,3,3,0,4,4,1,2,3,2,2,4][k];if(!page){kind=zones[idx][1];walk(spot(idx)[0],81)}render();if(!page&&!k&&!$('near').open)writing();if(spatial&&!page)studio.move([-4.4,-1.5,1.7,1.7,4.4][idx],!k);say(k===0?'计划已贴上墙':'已记入 '+day+' · '+names[k])};
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='private-growth-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 function valid(o){
 const date=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&offset(d,0)===d,time=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
-return o.v===1&&Array.isArray(o.rows)&&new Set(o.rows.map(r=>r.id)).size===o.rows.length&&Number.isInteger(o.theme)&&!!colors[o.theme]&&o.pos&&Object.getPrototypeOf(o.pos)===Object.prototype&&Object.entries(o.pos).every(([key,a])=>/^(z[0-4]|\d+)$/.test(key)&&Array.isArray(a)&&a.length===2&&a.every(v=>Number.isFinite(v)&&v>=0&&v<=100))&&o.rows.every(r=>Number.isSafeInteger(r.id)&&r.id>0&&Number.isInteger(r.k)&&!!names[r.k]&&date(r.d)&&time(r.s)&&(time(r.e)||(!duration(r.k)&&r.e===''))&&typeof r.m==='string'&&typeof r.pic==='string'&&(!r.pic||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(r.pic))&&['£','¥'].includes(r.u)&&Number.isFinite(r.n)&&typeof r.done==='boolean'&&typeof r.pin==='boolean')}
+return (o.focusAt==null||Number.isSafeInteger(o.focusAt))&&(o.shirt==null||Number.isInteger(o.shirt))&&(o.light==null||Number.isInteger(o.light))&&o.v===1&&Array.isArray(o.rows)&&new Set(o.rows.map(r=>r.id)).size===o.rows.length&&Number.isInteger(o.theme)&&!!colors[o.theme]&&o.pos&&Object.getPrototypeOf(o.pos)===Object.prototype&&Object.entries(o.pos).every(([key,a])=>/^(z[0-4]|\d+)$/.test(key)&&Array.isArray(a)&&a.length===2&&a.every(v=>Number.isFinite(v)&&v>=0&&v<=100))&&o.rows.every(r=>Number.isSafeInteger(r.id)&&r.id>0&&Number.isInteger(r.k)&&!!names[r.k]&&date(r.d)&&time(r.s)&&(time(r.e)||(!duration(r.k)&&r.e===''))&&typeof r.m==='string'&&typeof r.pic==='string'&&(!r.pic||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(r.pic))&&['£','¥'].includes(r.u)&&Number.isFinite(r.n)&&typeof r.done==='boolean'&&typeof r.pin==='boolean')}
 async function restore(el){try{let o=JSON.parse(await el.files[0].text());if(!valid(o))throw Error();if(confirm('确认用备份覆盖当前全部记录和布置？')){state=o;persist();room();render();$('backup').close()}}catch{alert('无法读取有效的逐刻备份')}finally{el.value=''}}
+// Close-ups use the same rows as the wall, calendar and timeline.
+let studio=null, spatial=false, approaching, closeZone=-1, drafts={}, clockTimer
+const shirts=['#ea9667','#7cae98','#8f9cc7','#c78091']
+function lighting(){
+ let h=new Date().getHours();return state.light===2||(!state.light&&(h>=19||h<7))
+}
+function refreshRoom(){
+ if(typeof window==='undefined')return
+ let night=lighting(),shirt=shirts[state.shirt]||shirts[0]
+ $('stage').classList.toggle('night',night)
+ $('stage').classList.toggle('spatial',spatial)
+ $('hero').querySelectorAll('[fill="#ea9667"],[fill="#efa375"],.cloth').forEach(o=>{o.classList.add('cloth');o.setAttribute('fill',shirt)})
+ $('switches').innerHTML='<button class="'+(!spatial?'active':'')+'" onclick="mode(false)">2D 平面</button><button class="'+(spatial?'active':'')+'" onclick="mode(true)">3D 小屋</button>'+(spatial?'<button onclick="studio.reset()">回正</button>':'')+'<button class=push onclick="state.light=((+state.light||0)+1)%3;persist();refreshRoom()">'+(['◷ 随时间','☀ 白天','☾ 夜晚'][state.light]||'◷ 随时间')+'</button><button onclick="state.shirt=((+state.shirt||0)+1)%4;persist();refreshRoom()">换衣</button>'
+ $('quick').innerHTML=spatial?zones.map((z,i)=>'<button class=tiny onclick="visit('+i+')">'+z[0]+'</button>').join(''):''
+ $('help').textContent=editing?'拖动入口与照片，再点布置小屋退出':spatial?'拖动旋转视角，点家具进入近景':'点击家具进入近景，方向键走近，回车进入'
+ if(spatial&&studio)studio.refresh(night,colors[state.theme],shirt,list().filter(r=>!r.done&&[0,2,3,10].includes(r.k)).map(r=>r.m))
+ if($('near').open)detail()
+}
+function mode(on){
+ if(editing)design()
+ spatial=on
+ if(on&&!studio){
+  try{studio=createStudio($('model'),visit)}
+  catch(err){spatial=false;say('3D 未加载，请检查解压文件与浏览器硬件加速');console.warn(err)}
+ }
+ refreshRoom()
+}
+function arriveAt(i){
+ clearTimeout(approaching)
+ if(spatial){studio.move([-4.4,-1.5,.65,1.8,4.45][i]);studio.zoomIn(i)}
+ closeZone=i
+ if($('near').open){detail();return}
+ approaching=setTimeout(()=>{
+  if(page||editing||document.querySelector('dialog[open]')){if(studio)studio.zoomIn(-1);return}
+  detail();$('near').showModal()
+ },520)
+}
+function noteRow(r){
+ return '<div class=scribble>'+(check(r.k)?'<input type=checkbox aria-label="完成" '+(r.done?'checked':'')+' onchange="toggle('+r.id+')">':'')+'<button onclick="edit('+r.id+')">'+(r.done?'<s>':'')+esc(r.m)+(r.done?'</s>':'')+'</button></div>'
+}
+function sheet(k,title,c,rr){
+ return '<div class=sheet style="--tint:'+c+'"><b>'+title+'</b><button style="float:right" onclick="add('+k+')">＋</button><div class=paperlist>'+(rr.map(noteRow).join('')||'<button onclick="add('+k+')">＋ 写一张'+names[k]+'</button>')+'</div></div>'
+}
+function readClock(){
+ let out=$('elapsed');if(!out)return
+ let s=state.focusAt?Math.max(0,Math.floor((Date.now()-state.focusAt)/1000)):0
+ out.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)
+}
+function focusStudy(){
+ if(!state.focusAt){state.focusTask=Number($('focusTask').value);state.focusAt=Date.now();persist();detail();return}
+ let a=new Date(state.focusAt),b=new Date()
+ if(b-a<60000)return alert('时长按分钟记录，满一分钟后可结束。')
+ if(b-a>=86400000)return alert('计时已超过一天，请清除计时后按日期补录。')
+ let goal=state.rows.find(r=>r.id===state.focusTask)
+ state.rows.unshift({id:Date.now()*1000+(seq++%1000),k:1,d:iso(a),s:a.toTimeString().slice(0,5),e:clock(),m:goal?'专注 · '+goal.m.slice(0,3990):'专注学习',pic:'',done:false,pin:false,n:0,u:'£'})
+ state.focusAt=0;day=iso(a);persist();render()
+}
+function journal(){
+ let m=$('journal').value.trim();if(!m)return $('journal').focus()
+ state.rows.unshift({id:Date.now()*1000+(seq++%1000),k:9,d:day,s:clock(),e:'',m,pic:'',pin:false,done:false,n:0,u:'£'})
+ delete drafts[day];persist();render()
+}
+function detail(){
+ const i=closeZone,rr=list(),prev=offset(day,-1),next=offset(day,1)
+ $('nearbar').innerHTML='<b>'+zones[i][0]+'</b><button onclick="go(offset(day,-1))">‹</button>'+day+'<button onclick="go(offset(day,1))">›</button><button class=push onclick="visit(2)">便签墙</button><button onclick="visit(3)">书桌</button><button class=main onclick="near.close()">返回小屋 ×</button>'
+ let html=''
+ if(i===2||i===3){
+  let tasks=rr.filter(r=>r.k===0), all=k=>state.rows.filter(r=>r.k===k),notes=rr.filter(r=>r.k===9),tomorrow=list(next).filter(r=>r.k===0)
+  html='<div id=felt>'+sheet(0,'当日计划','#ffeb9a',tasks)+sheet(2,'读书清单','#c4e7ed',all(2))+sheet(3,'当日会议','#f6d1bd',rr.filter(r=>r.k===3))+sheet(10,'人生愿望','#cce7b3',all(10))+'<div class=sheet style="--tint:#fbf6df"><b>明日提醒</b><button style="float:right" onclick="add(0);$(\'dateBox\').value=offset(day,1)">＋</button><div class=paperlist>'+(tomorrow.map(noteRow).join('')||'明天想做什么？')+'</div></div></div>'
+  const desk='<div id=desktop><div class=pc>专注计时 · 现在<br>'+(state.focusAt?esc(find(state.focusTask)?.m||'自由学习'):'<select id=focusTask><option value=0>自由学习</option>'+list(today()).filter(r=>r.k===0&&!r.done).map(r=>'<option value="'+r.id+'">'+esc(r.m.slice(0,22))+'</option>').join('')+'</select>')+'<output id=elapsed></output><button onclick="focusStudy()">'+(state.focusAt?'结束并保存':'开始学习')+'</button>'+(state.focusAt?'<button onclick="if(confirm(\'放弃这次计时？\')){state.focusAt=0;persist();detail()}">放弃</button>':'')+'<button onclick="add(1)">补录</button><br>所选日已学 '+hours(minutes(1))+'</div><div id=book><div class=leaf><b>'+day.slice(5)+'　待办</b><button onclick="add(0)">＋</button><div class=paperlist>'+tasks.map(noteRow).join('')+'</div></div><div class=leaf><b>日记</b><button style="float:right" onclick="journal()">落笔保存</button><textarea id=journal maxlength=4000 rows=3 placeholder="此刻在想什么…" oninput="drafts[day]=value">'+esc(drafts[day]||'')+'</textarea><div class=paperlist>'+notes.map(noteRow).join('')+'</div></div></div></div>'
+  html+=desk
+  $('near').className=i===2?'wallView':'deskView'
+ }else{
+  $('near').className='';const cats=[[4],[7],[],[],[5,6,12]][i], crop=['0 0 254 385','261 0 254 385','','','792 0 208 385'][i]
+  const group=d=>list(d).filter(r=>cats.includes(r.k))
+  const album=rs=>rs.filter(r=>r.pic).map(r=>'<img class=thumb src="'+r.pic+'" onclick="zoom('+r.id+')">').join('')
+  html='<div class=place>'+$('scene').innerHTML.replace('0 0 1000 490',crop)+'<div class=panel><h3>'+['厨房挂表 · 一日三餐','床头日历 · 睡眠','','','镜前记录 · 洗漱与护理'][i]+'</h3>'+cats.map(k=>btn(k)).join(' ')+(i===4?' <button class=tiny onclick="add(5);$(\'memo\').value=\'敷面膜\'">敷面膜</button>':'')+'<h4>当天 '+(i===1?hours(minutes(7)):'')+'</h4>'+album(group(day))+lines(group(day))+'<h4>前一天 · '+prev+'</h4>'+album(group(prev))+lines(group(prev))+'</div></div>'
+ }
+ $('closeBody').innerHTML=html
+ readClock()
+}
+if(typeof window!=='undefined'){
+ setInterval(readClock,1000);let wasNight=lighting();setInterval(()=>{if(wasNight!==lighting()){wasNight=lighting();refreshRoom()}},60000)
+ $('near').onclose=()=>{if(studio)studio.zoomIn(-1);closeZone=-1;$('closeBody').innerHTML=''}
+}
+// Local phrase shortcuts always open a review form before writing.
+function phrase(text){
+ let m=text.trim();if(!m)return
+ const d=offset(today(),m.includes('昨天')?-1:m.includes('明天')?1:0)
+ const times=[...m.matchAll(/(\d{1,2})[:：]([0-5]\d)/g)].filter(v=>+v[1]<24).map(v=>pad(+v[1])+':'+v[2])
+ const k=[[/计划|待办|todo/i,0],[/洗澡|洗漱|面膜|护肤|刷牙/,5],[/睡觉|睡眠|午睡|入睡/,7],[/体重|公斤|kg/i,6],[/花了|支出|£|¥|￥|英镑|人民币/,8],[/早餐|午餐|晚餐|做饭|吃了|早饭|午饭|晚饭/,4],[/开会|组会|会议/,3],[/学习|专注|看论文|读文献/,1],[/运动|健身|跑步/,12],[/书单/,2],[/愿望/,10]].find(([re])=>re.test(m))?.[1]??9
+ add(k);$('dateBox').value=d;$('memo').value=m
+ if(times.length)$('start').value=times[0]
+ if(times[1]&&(duration(k)||k===3))$('end').value=times[1]
+ const n=m.replace(/\d{1,2}[:：]\d{2}/g,'').match(/\d+(\.\d+)?/g)?.at(-1)
+ if(n&&(k===6||k===8))$('num').value=n
+ if(k===8&&/[¥￥]|人民币|元/.test(m))$('unit').value='¥'
+ $('hint').textContent='已按本地关键词填入，请核对日期、分类和时间后保存。'
+}
+
 let req=indexedDB.open('growth-cottage',1);req.onupgradeneeded=()=>req.result.createObjectStore('home');req.onerror=()=>alert('无法访问本地数据库，请允许浏览器存储并重新打开');req.onsuccess=()=>{db=req.result;let q=db.transaction('home').objectStore('home').get(1);q.onsuccess=()=>{if(q.result)state=q.result;room();render()}};
 </script></html>
