@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' file:; form-action 'none'">
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; worker-src blob:; connect-src blob: data: https://api.open-meteo.com; script-src blob: 'wasm-unsafe-eval' 'self' 'unsafe-inline' file:; form-action 'none'">
 <title>逐刻 · 留学小屋</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1420px;padding:0 4% 40px;background:#f8f6ef;color:#383e36;font:15px/1.6 "Microsoft YaHei",sans-serif}header,nav,.row,article{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{padding:20px 0;border-bottom:1px solid #dfdfd3}strong{font-size:22px;letter-spacing:2px}small,time{color:#747668;font-size:13px}button,input,textarea,select{font:inherit;color:inherit;padding:8px 12px;border:1px solid #dadacf;border-radius:11px;background:#fffefa;max-width:100%}button,select{cursor:pointer}button:hover,.active{background:#e2ead9;border-color:#a3b69b}.main{background:#355e4e;color:white;border-color:transparent}.main:hover{background:#254738}nav button{background:none;border:none}.push{margin-left:auto}h2{margin:0;font: bold 24px serif}.row{margin:16px 0}.panel,aside{background:#fffefa;border:1px solid #e6e2d8;border-radius:20px;padding:18px}main{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:20px}aside{min-width:0}#stage{position:relative;overflow:hidden;border-radius:20px;background:#efdfc9;aspect-ratio:1000/490;box-shadow:0 5px 12px #56310c10;touch-action:none}svg{display:block;width:100%}.zone,.snap,#hero,#paper{position:absolute;transform:translate(-50%,-50%)}.zone{white-space:nowrap;background:#fffdf1f5;border:1px solid #b79972;box-shadow:0 3px #64462122;font-size:clamp(10px,1vw,15px);padding:4px 9px;border-radius:16px}.snap{width:10%;padding:4px 4px 10px;background:white;box-shadow:0 4px 7px #54362344;transform:translate(-50%,-50%) rotate(-4deg);cursor:pointer}#hero{width:9%;transition:left .48s linear,top .48s;pointer-events:none;transform:translate(-50%,-100%)}.walk svg{animation:bob .17s infinite alternate}.write svg{transform:translateY(10%) scaleY(.85)}.write #arm{animation:bob .13s infinite alternate}.write:after{content:"✎";position:absolute;top:54%;left:74%;font-size:22px}.seat{display:none}.write .seat{display:block}@keyframes bob{to{transform:translateY(-5px) rotate(4deg)}}#paper{width:11%;font-size:clamp(8px,1vw,13px);background:#ffeb95;padding:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 3px 4px #48270940;transition:all .52s}
@@ -56,14 +56,20 @@
 </style>
 <header><strong>⌂ 逐刻</strong><small>GROWTH</small><nav id="nav"></nav><button class=push onclick="backup.showModal()">本地备份</button><button class=main onclick="add(kind)">＋ 记一笔</button></header>
 <div class=row><h2 id=titlebar></h2><button class=push onclick="go(offset(day,-1))">‹</button><input type=date id=picker min=1000-01-01 max=9998-12-31 onchange="go(value)"><button onclick="go(offset(day,1))">›</button><button onclick="go(today())">今天</button></div>
-<main><section><div id=house><div id=switches class=row></div><div id=stage tabindex=0><div id=model></div><div id=scene></div><div id=decor></div>
+<main><section><div id=house><div class=row id=skyStrip></div>
+<div class=row id=life>
+<button onclick="resetLook();avatar.showModal()">我的小人</button><button onclick="showGallery()">照片墙</button><button onclick="buildMode()">装修 3D</button><button onclick="add(8);$('receipt').click()">识别账单</button>
+<select class=tiny id=activity><option>做饭</option><option>洗漱</option><option>睡觉</option><option>看书</option><option>写计划</option></select><button class=main onclick="playLife($('activity').selectedIndex)">体验动作</button><span id=actionLabel></span></div>
+<div id=builder hidden><div class=row><b>装修中</b><select id=furn onchange="selectItem(+value)"></select><button onclick="alter(1)">转 90°</button><button onclick="alter(2)">放大</button><button onclick="alter(3)">缩小</button><button onclick="alter(4)">移除摆件</button></div>
+<div class=row>添置 <button onclick="insertItem(4)">盆栽</button><button onclick="insertItem(5)">小圆桌</button><button onclick="insertItem(6)">落地灯</button><button onclick="insertItem(7)">矮凳</button><button onclick="restoreLayout()">默认布局</button><button onclick="undoLayout()">撤销</button><button class=main onclick="finishLayout()">完成</button></div><small>拖动选中的家具，或点地板放置。可叠放，请自行预留通道。</small></div>
+<div id=switches class=row></div><div id=stage tabindex=0><div id=model></div><div id=scene></div><div id=decor></div>
 <div id=hero style="left:49%;top:90%"><svg viewBox="0 0 96 148" stroke="#50392e" stroke-width="3" stroke-linejoin="round">
 <ellipse cx="48" cy="139" rx="37" ry="7" fill="#68483238" stroke="none"/>
 <g class="seat" fill="#526365"><rect x="9" y="76" width="32" height="48" rx="7"/><path d="M18 117h60v7H18zM45 124v15"/></g>
 <path d="M30 107v28h13l4-17 6 17h14l-2-30" fill="#8099a3"/><path d="M26 139q0-14 17-6v6zM52 139v-7q17-5 19 7z" fill="#fff4dd"/>
-<path d="M22 78Q-3 24 45 21Q97 15 83 86Z" fill="#56392e"/><circle cx="31" cy="21" r="17" fill="#634335"/><path d="M15 31l24-8" stroke="#eb9878" stroke-width="7"/>
+<path d="M22 78Q-3 24 45 21Q97 15 83 86Z" class="hair" fill="#56392e"/><circle cx="31" cy="21" r="17" class="hair bun" fill="#634335"/><path d="M15 31l24-8" stroke="#eb9878" stroke-width="7"/>
 <path d="M30 76L15 106q4 9 12 3l3-8-4 15h44l-5-38" fill="#ea9667"/><rect x="37" y="93" width="24" height="16" rx="6" fill="#ffcc92"/>
-<rect x="14" y="35" width="70" height="50" rx="25" fill="#ffdfb9"/><path d="M12 61Q7 21 49 22Q88 20 86 58L68 43L71 53Q54 51 44 39Q40 53 12 61" fill="#634335"/>
+<rect x="14" y="35" width="70" height="50" rx="25" class="face" fill="#ffdfb9"/><path d="M12 61Q7 21 49 22Q88 20 86 58L68 43L71 53Q54 51 44 39Q40 53 12 61" class="hair" fill="#634335"/>
 <path d="M39 59v5m26-5v5" stroke-width="5" stroke-linecap="round"/><path d="M48 70q4 5 9 0" fill="none"/><path d="M26 68h10m32 0h10" stroke="#edac91" stroke-width="6"/>
 <path id="arm" d="M62 86l8 20q17 3 12-9l-11-14" fill="#efa375"/></svg></div><div id=paper hidden></div></div>
 <div class=row><div id=quick class=row></div><small id=help>点击家具或用方向键走近，按空格记录</small><button class="push tiny" onclick="design()">布置小屋</button></div><div id=tools hidden></div></div>
@@ -74,11 +80,47 @@
 <div>开始 <input id=start type=time required> <span id=period>至 <input id=end type=time></span></div><small id=hint></small>
 <div id=amount><input type=number step=.01 min=.01 id=num placeholder="数值"><select id=unit><option>£</option><option>¥</option></select></div>
 <label id=wall><input type=checkbox id=pin> 钉在小屋里</label>
-<label>附照片 <input type=file id=attach accept="image/*"></label><label id=removePic><input type=checkbox id=dropPic> 移除原照片</label>
+<div id=scan hidden><label>本机识别单笔账单（不留原图）<input type=file id=receipt accept="image/*" onchange="scanBill(files[0])"></label><small id=ocrHint></small><details><summary>检查识别原文</summary><pre id=rawBill></pre></details></div><label>附照片 <input type=file id=attach accept="image/*"></label><label id=removePic><input type=checkbox id=dropPic> 移除原照片</label>
 <button class=main id=submitBtn>保存记录</button> <button type=button id=del onclick="erase()">删除</button></form></dialog>
 <dialog id=backup><button style="float:right" onclick="backup.close()">×</button><h2>本地备份</h2><p>记录与照片保存在当前浏览器。清理浏览数据或移动文件前请导出。备份含私人内容，未加密，请勿上传到 GitHub。</p><button onclick="download()">导出全部 JSON</button><p>从备份恢复（替换现有内容）</p><input type=file accept=".json" onchange="restore(this)"></dialog>
 <dialog id=photo onclick="this.close()"><img id=big></dialog><div id=msg></div>
-<dialog id=near><div id=nearbar class=row></div><div id=closeBody></div></dialog><script src="three.min.js"></script><script src="studio.js"></script><script>
+<style>
+#skyStrip{padding:10px 14px;background:linear-gradient(120deg,#c9e3e7,#ffe8bf);border-radius:15px;font-size:13px;margin:0 0 10px}
+#skyStrip.dark{background:linear-gradient(110deg,#263c51,#705675);color:#fff}
+#skyStrip button{color:#33483b}
+#life{gap:6px;margin:10px 0}
+#life button,#builder button{padding:5px 8px;font-size:13px}
+#builder{padding:12px;border-radius:15px;background:#e5eddf}
+#builder .row{margin:6px 0}
+.late #desktop{background:radial-gradient(ellipse at 70% 35%,#ffdc91,#a4714b 45%,#43313b 94%)}
+.late #felt{background:linear-gradient(#353341,#69554a)}
+.late .leaf{background-color:#ffeaba}
+.late .pc{box-shadow:0 0 40px #8ee6cd66}
+#rawBill{max-height:115px;white-space:pre-wrap;overflow:auto;font-size:12px}
+#gallery{width:min(950px,94vw);background:#526165;color:white}
+#gallery button{color:#34443e}
+#prints{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:24px;padding:22px}
+#prints figure{margin:0;background:#fffdf3;padding:8px 8px 14px;transform:rotate(-3deg);color:#423c33;box-shadow:0 5px 8px #0004;overflow-wrap:anywhere}
+#prints figure:nth-child(even){transform:rotate(3deg)}
+#prints img{width:100%;height:144px;object-fit:cover;cursor:zoom-in}
+#prints figure:before{content:'';position:absolute;width:48px;height:16px;background:#f6dfa5bb;top:-7px;left:35%}
+#stage{position:relative}
+#actionLabel{font-weight:bold;color:#3f6957}
+</style>
+<dialog id=locationBox><form onsubmit="event.preventDefault();state.coords=[+$('lat').value,+$('lon').value];state.weather=$('online').checked;persist();$('locationBox').close();refreshRoom();weather()">
+<h2>窗外的天空</h2>
+<p>跟随电脑时钟和时区，默认地点为 Birmingham。按所选经纬度离线计算日月高度。</p>
+<div class=row id=cities></div>
+纬度 <input id=lat type=number required step=any min=-90 max=90 style="width:105px"> 经度 <input id=lon type=number required step=any min=-180 max=180 style="width:105px">
+<button type=button onclick="locate()">用设备定位</button><small id=locationStatus></small>
+<label><input id=online type=checkbox> 启用在线天气，每 15 分钟更新</label>
+<p><small>仅在开启时向 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> 发送保留两位小数的经纬度。天气旁显示本机获取时间。定位保存在本机及备份里。</small></p>
+<button class=main>应用</button> <button type=button onclick="locationBox.close()">取消</button></form></dialog>
+<dialog id=avatar><button style="float:right" onclick="avatar.close()">×</button><h2>我的小人</h2><div id=lookPreview></div><input id=selfie type=file accept="image/*" onchange="makeLook(files[0]);value=''"><p id=aiStatus></p>
+<div class=row onchange="for(let k of ['skin','hair','top'])pendingAvatar[k]=$('look'+k).value;pendingAvatar.bun=$('bun').checked;lookPreview()">肤色<input id=lookskin type=color>发色<input id=lookhair type=color>衣服<input id=looktop type=color><label><input id=bun type=checkbox>丸子头</label></div>
+<button class=main id=keepLook onclick="state.look={...pendingAvatar};persist();refreshRoom();avatar.close()">使用这个角色</button> <button onclick="delete state.look;persist();refreshRoom();avatar.close()">恢复默认</button></dialog>
+<dialog id=gallery><button style="float:right" onclick="gallery.close()">返回小屋</button><h2>照片墙</h2><p>选多张照片贴上墙。最近贴上的六张也会出现在 3D 左墙。</p><input type=file multiple id=printsInput accept="image/*" onchange="postPhotos(this)"><div id=prints></div></dialog>
+<script src="offline/sky.js"></script><script src="life.js"></script><dialog id=near><div id=nearbar class=row></div><div id=closeBody></div></dialog><script src="three.min.js"></script><script src="studio.js"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), names=['计划','学习','书单','会议','三餐','洗漱','体重','睡眠','账单','心得','愿望','相片','运动'], tabs=['留学小屋','时间线','月历','清单','账本'];
 const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>iso(new Date()), offset=(s,n)=>{let d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)}, clock=()=>new Date().toTimeString().slice(0,5),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -120,7 +162,7 @@ let tx=db.transaction('home','readwrite');tx.onabort=()=>{alert('保存失败，
 function walk(x,y=89){
 clearTimeout(timer);clearTimeout(anim);let h=$('hero');h.className='walk';h.style.left=x+'%';h.style.top=y+'%';timer=setTimeout(()=>h.className='',500)}
 function spot(i){return state.pos['z'+i]||zones[i].slice(2)}
-function visit(i){if(editing)return;page=0;kind=zones[i][1];walk(spot(i)[0],80);render();if(typeof window!=='undefined')arriveAt(i)}
+function visit(i){if(typeof window!=='undefined'&&building)return;if(editing)return;page=0;kind=zones[i][1];walk(spot(i)[0],80);render();if(typeof window!=='undefined')arriveAt(i)}
 function decorate(){
 $('decor').innerHTML=zones.map(([n,k],i)=>{let [x,y]=spot(i);return '<button class="zone" data-key="z'+i+'" style="left:'+x+'%;top:'+y+'%" onclick="visit('+i+')">'+n+' ↗</button>'}).join('')+state.rows.filter(r=>r.pic&&r.pin).map((r,i)=>{let [x,y]=state.pos[r.id]||[12+i%6*14,69-Math.floor(i/6)%3*17];return '<img class=snap data-key="'+r.id+'" style="left:'+x+'%;top:'+y+'%" src="'+r.pic+'" onclick="zoom('+r.id+')">'}).join('');
 let p=$('paper'),r=list().find(r=>r.k===0&&!r.done)||list().find(r=>r.k===0);p.hidden=!r;p.textContent=r?(r.done?'✓ ':'□ ')+r.m:'';p.style.left=spot(2)[0]+'%';p.style.top=Math.min(89,spot(2)[1]+12)+'%'}
@@ -134,7 +176,7 @@ $('stage').onpointermove=e=>{if(drag){let [x,y]=xy(e);drag.style.left=x+'%';drag
 $('stage').onpointerup=$('stage').onpointercancel=()=>{if(drag){drag=null;persist();decorate()}};
 $('stage').onclick=e=>{if(!spatial&&!editing&&!e.target.closest('button,img')){let [x,y]=xy(e);if(y<73)visit(x<26?0:x<51?1:x<80?(y<42?2:3):4);else walk(x,y)}};
 document.onkeydown=e=>{
-if(page||editing||document.querySelector('dialog[open]')||e.target.matches('input,select,textarea'))return;
+if(page||editing||building||document.querySelector('dialog[open]')||e.target.matches('input,select,textarea'))return;
 if(e.key==='Enter'&&!e.target.matches('button')){e.preventDefault();visit(zones.findIndex(z=>z[1]===kind));return}
 if(e.key===' '&&!e.target.matches('button')){e.preventDefault();add(kind);return}
 if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
@@ -148,7 +190,7 @@ function toggle(i){let r=find(i);r.done=!r.done;persist();render()}
 function line(r,full=false){return '<article><time>'+(full?r.d.slice(5)+' ':'')+r.s+(r.e?'–'+(r.e<r.s?'次日':'')+r.e:'')+'</time>'+(check(r.k)?'<input type=checkbox '+(r.done?'checked':'')+' onchange="toggle('+r.id+')">':'')+'<span><small>'+names[r.k]+'　</small>'+(r.done?'<s>':'')+esc(r.m)+(r.done?'</s>':'')+(r.k===8?' '+r.u+r.n.toFixed(2):r.k===6?' '+r.n+' kg':'')+'</span>'+(r.pic?'<img src="'+r.pic+'" onclick="zoom('+r.id+')">':'')+'<button onclick="edit('+r.id+')">编辑</button></article>'}
 const lines=(rr,full=false)=>rr.map(r=>line(r,full)).join('')||'<p><small>还没有记录</small></p>',btn=(k,label)=>'<button class=tiny onclick="add('+k+')">'+(label||'＋ '+names[k])+'</button>';
 function go(d){if(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d)&&offset(d,0)===d){day=d;render()}}
-function tab(i){page=i;filter=i===3?0:-1;kind=[0,1,3,0,8][i];if(editing)design();render()}
+function tab(i){if(typeof window!=='undefined'&&building)finishLayout();page=i;filter=i===3?0:-1;kind=[0,1,3,0,8][i];if(editing)design();render()}
 function cal(){
 let first=day.slice(0,8)+'01',date=first,s='<div class=row><button onclick="go(offset(\''+first+'\',-1))">上月</button><b>'+day.slice(0,7)+'</b><select onchange="filter=+value;render()"><option value=-1>全部</option>'+names.map((n,k)=>'<option value='+k+' '+(k===filter?'selected':'')+'>'+n+'</option>').join('')+'</select><button class=push onclick="go(\'NEXT\')">下月</button></div><div class=grid>'+'一二三四五六日'.split('').map(x=>'<b>'+x+'</b>').join('')+'<i></i>'.repeat((new Date(first+'T12:00').getDay()+6)%7);
 do{let rr=list(date).filter(r=>filter<0||r.k===filter);s+='<button class="'+(date===day?'active':'')+'" onclick="go(\''+date+'\')">'+date.slice(-2)+rr.slice(0,2).map(r=>'<small>'+esc(r.k===6?r.n+'kg':r.k===8?r.u+r.n:r.m)+'</small>').join('')+(rr.length>2?' +'+(rr.length-2):'')+'</button>';date=offset(date,1)}while(!date.endsWith('-01'));return s.replace('NEXT',date)+'</div><h3>'+day+' '+btn(filter<0?3:filter)+'</h3>'+lines(list().filter(r=>filter<0||r.k===filter))}
@@ -164,23 +206,24 @@ if(!page)html=stats+'<div class=panel><div class=row><b>'+zones.find(z=>z[1]===k
 if(page===1)html=stats+'<div class=panel>'+lines(rr.slice().reverse())+'</div>';
 if(page===2)html='<div class=panel>'+cal()+'</div>';
 if(page===3)html='<div class=panel><div class=row>'+[0,2,10,9,11].map(k=>'<button class="'+(k===filter?'active':'')+'" onclick="kind=filter='+k+';render()">'+names[k]+'</button>').join('')+btn(filter)+'</div>'+lines(state.rows.filter(r=>filter===11?r.pic:r.k===filter).sort((a,b)=>b.d.localeCompare(a.d)),true)+'</div>';
-if(page===4)html='<div class=panel><h2>'+day.slice(0,7)+'　'+money(mm)+'</h2><p>当天支出　'+money(rr)+'　'+btn(8)+'</p>'+[...new Set(mm.filter(r=>r.k===8).map(r=>r.d))].sort().reverse().map(d=>'<h4>'+d+'　'+money(list(d))+'</h4>'+lines(list(d).filter(r=>r.k===8))).join('')+'</div>';
+if(page===4)html='<div class=panel><button class=main onclick="add(8);$(\'receipt\').click()">识别账单或支付截图</button><h2>'+day.slice(0,7)+'　'+money(mm)+'</h2><p>当天支出　'+money(rr)+'　'+btn(8)+'</p>'+[...new Set(mm.filter(r=>r.k===8).map(r=>r.d))].sort().reverse().map(d=>'<h4>'+d+'　'+money(list(d))+'</h4>'+lines(list(d).filter(r=>r.k===8))).join('')+'</div>';
 $('content').innerHTML=html;
 $('side').innerHTML='<div class=row><b>计划便签　'+done+' / '+todos.length+'</b><button class=push onclick="add(0)">＋</button></div><div id=note>'+ (todos.map(r=>'<label><input type=checkbox '+(r.done?'checked':'')+' onchange="toggle('+r.id+')"> '+(r.done?'<s>'+esc(r.m)+'</s>':esc(r.m))+'</label>').join('')||'□ 写下第一件想做的事')+'</div><b>随手记</b><div class=row>'+names.map((n,k)=>btn(k,n)).join('')+'</div><h4>当天动态</h4>'+lines(rr.slice(0,4))+'<p><small>按自然日统计时长，同类重叠只算一次。未记录时显示 0。</small></p>'}
 $('cat').innerHTML=names.map((n,k)=>'<option value='+k+'>'+n+'</option>').join('');
-function fields(){let k=+$('cat').value,need=[6,8].includes(k);
+function fields(){$('scan').hidden=+$('cat').value!==8;let k=+$('cat').value,need=[6,8].includes(k);
 $('amount').hidden=!need;$('num').disabled=!need;$('num').required=need;$('unit').hidden=k!==8;$('num').placeholder=k===8?'实际支出':'体重 kg';
 $('period').hidden=!(duration(k)||k===3);$('end').required=duration(k);$('wall').hidden=false;
 $('hint').textContent=duration(k)?'选开始日期，结束早于开始按次日计算。':k===0&&!id?'每行一项，保存后贴到墙上。':'';
 $('memo').placeholder=['每行一项计划','学了什么？','书名 · 进度 · 批注','地点、参会人和下一步','早餐、午餐或晚餐，做了什么？','洗澡、洗漱、敷面膜…','备注（可选）','睡眠感受（可选）','商家、明细或分摊说明','今天的想法','写下一个愿望','给照片起个名字','训练项目和时长'][k];$('submitBtn').textContent=k===0?'钉到墙上':'保存记录'}
 function add(k,r){
-id=r?.id||null;$('entry').reset();$('cat').value=k;$('memo').value=r?.m||'';$('dateBox').value=r?.d||day;$('start').value=r?.s||clock();$('end').value=r?.e||'';$('num').value=r?.n||'';$('unit').value=r?.u||'£';$('pin').checked=r?r.pin:k===11;$('removePic').hidden=!r?.pic;$('del').hidden=!id;fields();$('editor').showModal();$('memo').focus()}
+if(typeof window!=='undefined'){scanNo++;$('rawBill').textContent=$('ocrHint').textContent='';$('submitBtn').disabled=false}id=r?.id||null;$('entry').reset();$('cat').value=k;$('memo').value=r?.m||'';$('dateBox').value=r?.d||day;$('start').value=r?.s||clock();$('end').value=r?.e||'';$('num').value=r?.n||'';$('unit').value=r?.u||'£';$('pin').checked=r?r.pin:k===11;$('removePic').hidden=!r?.pic;$('del').hidden=!id;fields();$('editor').showModal();$('memo').focus()}
 function edit(i){let r=find(i);add(r.k,r)}
 function erase(){if(confirm('删除这条记录和附图？')){state.rows=state.rows.filter(r=>r.id!==id);delete state.pos[id];persist();$('words').value='';$('editor').close();render()}}
 async function shrink(f){
 let im=await createImageBitmap(f),c=document.createElement('canvas'),scale=Math.min(1,1280/Math.max(im.width,im.height));c.width=Math.max(1,im.width*scale);c.height=Math.max(1,im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();return c.toDataURL('image/jpeg',.82)}
 $('entry').onsubmit=async e=>{
 e.preventDefault();let k=+$('cat').value,s=$('start').value,end=duration(k)||k===3?$('end').value:'',m=$('memo').value.trim(),f=$('attach').files[0],old=find(id),pic=$('dropPic').checked?'':old?.pic||'';
+if(k===8&&!old&&list($('dateBox').value).some(r=>r.k===8&&r.u===$('unit').value&&r.n===+$('num').value)&&!confirm('当天已有同金额支出，仍要保存吗？'))return;
 if(end===s)return alert('请填写不同的开始和结束时间');
 if(!m&&![1,6,7,11].includes(k))return alert('请填写内容');
 if(f){$('submitBtn').disabled=true;try{pic=await shrink(f)}catch{return alert('图片无法读取，请换一张 JPG 或 PNG')}finally{$('submitBtn').disabled=false}}
@@ -189,17 +232,17 @@ day=$('dateBox').value;
 let items=(k===0&&!id?m.split(/\n/).map(v=>v.trim()).filter(Boolean):[m||names[k]]);
 items.reverse().forEach((v,i)=>{let r={id:id||Date.now()*1000+(seq++%1000),d:day,k,s,e:end,m:v,pic:i===items.length-1?pic:'',pin:!!pic&&i===items.length-1&&$('pin').checked,done:old?.k===k&&old.done||false,u:$('unit').value,n:[6,8].includes(k)?+$('num').value:0};if(old)Object.assign(old,r);else state.rows.unshift(r)});
 persist();$('words').value='';$('editor').close();
-let idx=[2,3,3,3,0,4,4,1,2,3,2,2,4][k];if(!page){kind=zones[idx][1];walk(spot(idx)[0],81)}render();if(!page&&!k&&!$('near').open)writing();if(spatial&&!page)studio.move([-4.4,-1.5,1.7,1.7,4.4][idx],!k);say(k===0?'计划已贴上墙':'已记入 '+day+' · '+names[k])};
+let idx=[2,3,3,3,0,4,4,1,2,3,2,2,4][k];if(!page){kind=zones[idx][1];walk(spot(idx)[0],81)}render();if(!page&&!k&&!$('near').open)writing();if(typeof window!=='undefined'&&spatial&&!page&&!building&&[0,1,2,4,5,7].includes(k)){if($('near').open)$('near').close();setTimeout(()=>playLife(({0:4,1:3,2:3,4:0,5:1,7:2})[k]),50)}say(k===0?'计划已贴上墙':'已记入 '+day+' · '+names[k])};
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='private-growth-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 function valid(o){
 const date=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&offset(d,0)===d,time=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
-return (o.focusAt==null||Number.isSafeInteger(o.focusAt))&&(o.shirt==null||Number.isInteger(o.shirt))&&(o.light==null||Number.isInteger(o.light))&&o.v===1&&Array.isArray(o.rows)&&new Set(o.rows.map(r=>r.id)).size===o.rows.length&&Number.isInteger(o.theme)&&!!colors[o.theme]&&o.pos&&Object.getPrototypeOf(o.pos)===Object.prototype&&Object.entries(o.pos).every(([key,a])=>/^(z[0-4]|\d+)$/.test(key)&&Array.isArray(a)&&a.length===2&&a.every(v=>Number.isFinite(v)&&v>=0&&v<=100))&&o.rows.every(r=>Number.isSafeInteger(r.id)&&r.id>0&&Number.isInteger(r.k)&&!!names[r.k]&&date(r.d)&&time(r.s)&&(time(r.e)||(!duration(r.k)&&r.e===''))&&typeof r.m==='string'&&typeof r.pic==='string'&&(!r.pic||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(r.pic))&&['£','¥'].includes(r.u)&&Number.isFinite(r.n)&&typeof r.done==='boolean'&&typeof r.pin==='boolean')}
-async function restore(el){try{let o=JSON.parse(await el.files[0].text());if(!valid(o))throw Error();if(confirm('确认用备份覆盖当前全部记录和布置？')){state=o;persist();room();render();$('backup').close()}}catch{alert('无法读取有效的逐刻备份')}finally{el.value=''}}
+return (typeof window==='undefined'||safeLife(o))&&(o.focusAt==null||Number.isSafeInteger(o.focusAt))&&(o.shirt==null||Number.isInteger(o.shirt))&&(o.light==null||Number.isInteger(o.light))&&o.v===1&&Array.isArray(o.rows)&&new Set(o.rows.map(r=>r.id)).size===o.rows.length&&Number.isInteger(o.theme)&&!!colors[o.theme]&&o.pos&&Object.getPrototypeOf(o.pos)===Object.prototype&&Object.entries(o.pos).every(([key,a])=>/^(z[0-4]|\d+)$/.test(key)&&Array.isArray(a)&&a.length===2&&a.every(v=>Number.isFinite(v)&&v>=0&&v<=100))&&o.rows.every(r=>Number.isSafeInteger(r.id)&&r.id>0&&Number.isInteger(r.k)&&!!names[r.k]&&date(r.d)&&time(r.s)&&(time(r.e)||(!duration(r.k)&&r.e===''))&&typeof r.m==='string'&&typeof r.pic==='string'&&(!r.pic||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(r.pic))&&['£','¥'].includes(r.u)&&Number.isFinite(r.n)&&typeof r.done==='boolean'&&typeof r.pin==='boolean')}
+async function restore(el){try{let o=JSON.parse(await el.files[0].text());if(!valid(o))throw Error();if(confirm('确认用备份覆盖当前全部记录和布置？')){state=o;state.weather=false;building=false;$('builder').hidden=true;historyPlan=[];weather();persist();room();render();$('backup').close()}}catch{alert('无法读取有效的逐刻备份')}finally{el.value=''}}
 // Close-ups use the same rows as the wall, calendar and timeline.
 let studio=null, spatial=false, approaching, closeZone=-1, drafts={}, clockTimer
 const shirts=['#ea9667','#7cae98','#8f9cc7','#c78091']
 function lighting(){
- let h=new Date().getHours();return state.light===2||(!state.light&&(h>=19||h<7))
+ return state.light===2||(!state.light&&skyData().night)
 }
 function refreshRoom(){
  if(typeof window==='undefined')return
@@ -207,13 +250,13 @@ function refreshRoom(){
  $('stage').classList.toggle('night',night)
  $('stage').classList.toggle('spatial',spatial)
  $('hero').querySelectorAll('[fill="#ea9667"],[fill="#efa375"],.cloth').forEach(o=>{o.classList.add('cloth');o.setAttribute('fill',shirt)})
- $('switches').innerHTML='<button class="'+(!spatial?'active':'')+'" onclick="mode(false)">2D 平面</button><button class="'+(spatial?'active':'')+'" onclick="mode(true)">3D 小屋</button>'+(spatial?'<button onclick="studio.reset()">回正</button>':'')+'<button class=push onclick="state.light=((+state.light||0)+1)%3;persist();refreshRoom()">'+(['◷ 随时间','☀ 白天','☾ 夜晚'][state.light]||'◷ 随时间')+'</button><button onclick="state.shirt=((+state.shirt||0)+1)%4;persist();refreshRoom()">换衣</button>'
+ $('switches').innerHTML='<button class="'+(!spatial?'active':'')+'" onclick="mode(false)">2D 平面</button><button class="'+(spatial?'active':'')+'" onclick="mode(true)">3D 小屋</button>'+(spatial?'<button onclick="studio.reset()">回正</button>':'')+'<button class=push onclick="state.light=((+state.light||0)+1)%3;persist();refreshRoom()">'+(['◷ 随时间','☀ 白天','☾ 夜晚'][state.light]||'◷ 随时间')+'</button><button onclick="state.shirt=((+state.shirt||0)+1)%4;if(state.look)state.look.top=shirts[state.shirt];persist();refreshRoom()">换衣</button>'
  $('quick').innerHTML=spatial?zones.map((z,i)=>'<button class=tiny onclick="visit('+i+')">'+z[0]+'</button>').join(''):''
  $('help').textContent=editing?'拖动入口与照片，再点布置小屋退出':spatial?'拖动旋转视角，点家具进入近景':'点击家具进入近景，方向键走近，回车进入'
  if(spatial&&studio)studio.refresh(night,colors[state.theme],shirt,list().filter(r=>!r.done&&[0,2,3,10].includes(r.k)).map(r=>r.m))
- if($('near').open)detail()
+ resident(shirt);if($('near').open)detail()
 }
-function mode(on){
+function mode(on){if(building&&!on)finishLayout();
  if(editing)design()
  spatial=on
  if(on&&!studio){
@@ -228,7 +271,7 @@ function arriveAt(i){
  closeZone=i
  if($('near').open){detail();return}
  approaching=setTimeout(()=>{
-  if(page||editing||document.querySelector('dialog[open]')){if(studio)studio.zoomIn(-1);return}
+  if(page||editing||building||document.querySelector('dialog[open]')){if(studio)studio.zoomIn(-1);return}
   detail();$('near').showModal()
  },520)
 }
@@ -244,7 +287,7 @@ function readClock(){
  out.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)
 }
 function focusStudy(){
- if(!state.focusAt){state.focusTask=Number($('focusTask').value);state.focusAt=Date.now();persist();detail();return}
+ if(!state.focusAt){state.focusTask=Number($('focusTask').value);state.focusAt=Date.now();persist();detail();if(spatial){$('near').close();setTimeout(()=>playLife(3),80)}return}
  let a=new Date(state.focusAt),b=new Date()
  if(b-a<60000)return alert('时长按分钟记录，满一分钟后可结束。')
  if(b-a>=86400000)return alert('计时已超过一天，请清除计时后按日期补录。')
@@ -295,5 +338,5 @@ function phrase(text){
  $('hint').textContent='已按本地关键词填入，请核对日期、分类和时间后保存。'
 }
 
-let req=indexedDB.open('growth-cottage',1);req.onupgradeneeded=()=>req.result.createObjectStore('home');req.onerror=()=>alert('无法访问本地数据库，请允许浏览器存储并重新打开');req.onsuccess=()=>{db=req.result;let q=db.transaction('home').objectStore('home').get(1);q.onsuccess=()=>{if(q.result)state=q.result;room();render()}};
+let req=indexedDB.open('growth-cottage',1);req.onupgradeneeded=()=>req.result.createObjectStore('home');req.onerror=()=>alert('无法访问本地数据库，请允许浏览器存储并重新打开');req.onsuccess=()=>{db=req.result;let q=db.transaction('home').objectStore('home').get(1);q.onsuccess=()=>{if(q.result)state=q.result;room();render();startLife()}};
 </script></html>

@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@tesseract.js-data/chi_sim": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@vladmandic/face-api": "^1.7.15",
+    "suncalc": "^1.9.0",
+    "tesseract.js": "^5.1.1"
+  }
+}

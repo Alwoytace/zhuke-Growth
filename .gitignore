@@ -3,3 +3,6 @@ private-growth-*.json
 *.webp
 *.png
 .env
+
+node_modules/
+offline/
